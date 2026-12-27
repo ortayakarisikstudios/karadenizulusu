@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karadeniz Ulusu — Minecraft Towny Kasabası</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              900: '#143629',
+              800: '#1e4d3b',
+              700: '#2d6a4f',
+              600: '#3b8262',
+              100: '#e8efe9',
+              50: '#f4f7f5',
+            },
+            timber: {
+              800: '#6b4423',
+              700: '#8b5a2b',
+              500: '#b07d4f',
+              300: '#d4a373',
+              100: '#f5ece1',
+            },
+            mist: {
+              50: '#f4f7f5',
+              100: '#e8efe9',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(20, 54, 41, 0.12)',
+            'card': '0 4px 20px -2px rgba(30, 77, 59, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Yayla dokusu ve ince ahşap/doğa detayları */
+    body {
+      background-color: #f4f7f5;
+      color: #162921;
+    }
+    .yayla-pattern {
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(45, 106, 79, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(212, 163, 115, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(30, 77, 59, 0.12) 0%, transparent 55%);
+    }
+    .wood-border-top {
+      border-top: 4px solid #8b5a2b;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="yayla-pattern min-h-screen flex flex-col selection:bg-forest-700 selection:text-white">
+
+  <!-- Toast / Kopyalama Bildirim Kutusu -->
+  <div
+    id="toast-box"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-forest-800 text-mist-50 border border-timber-300/50 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium max-w-xs"
+  >
+    <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-timber-300 text-forest-900 font-bold text-xs">✓</span>
+    <span id="toast-message">IP adresi kopyalandı!</span>
+  </div>
+
+  <!-- 1. ÜST GEZİNME ÇUBUĞU (NAVBAR) -->
+  <header class="sticky top-0 z-40 bg-mist-50/90 backdrop-blur-md border-b border-forest-800/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <!-- Kasaba Logosu & Adı -->
+        <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+          <div class="h-10 w-10 rounded-2xl bg-forest-800 text-timber-300 flex items-center justify-center shadow-sm group-hover:bg-forest-700 transition-colors">
+            <!-- Ahşap & Çam İkonu (SVG) -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3L4 14h5l-3 7h12l-3-7h5L12 3z" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block text-base sm:text-lg font-extrabold tracking-tight text-forest-800">
+              Karadeniz Ulusu
+            </span>
+            <span class="hidden sm:block text-xs text-timber-700 font-medium">
+              Yayla &amp; Köy Towny Birliği
+            </span>
+          </div>
+        </a>
+
+        <!-- Masaüstü Menü -->
+        <nav aria-label="Ana gezinme" class="hidden md:flex items-center gap-6 text-sm font-medium text-forest-800/85">
+          <a href="#hikaye" class="hover:text-forest-700 transition-colors py-1">Hikaye</a>
+          <a href="#galeri" class="hover:text-forest-700 transition-colors py-1">Galeri</a>
+          <a href="#uyeler" class="hover:text-forest-700 transition-colors py-1">Üyeler</a>
+          <a href="#shop" class="hover:text-forest-700 transition-colors py-1">Shop Durumu</a>
+          <a href="#kurallar" class="hover:text-forest-700 transition-colors py-1">Kurallar</a>
+        </nav>
+
+        <!-- Sağ Taraf: Kopyalanabilir IP Butonu + Mobil Menü Butonu -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="copyServerIP()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 active:scale-[0.99] text-mist-50 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+            title="Sunucu IP adresini kopyala"
+          >
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span class="tabular-nums">towny.craftavia.net</span>
+            <svg class="w-4 h-4 text-timber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            onclick="toggleMobileMenu()"
+            class="md:hidden p-2.5 rounded-xl bg-mist-100 hover:bg-forest-100 text-forest-800 border border-forest-800/10 transition-colors"
+            aria-label="Menüyü aç veya kapat"
+            aria-expanded="false"
+          >
+            <svg id="menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobil Açılır Menü -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-forest-800/10">
+        <div class="flex flex-col gap-1 text-sm font-medium text-forest-800">
+          <a href="#hikaye" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-mist-100 transition-colors">Hikaye</a>
+          <a href="#galeri" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-mist-100 transition-colors">Galeri</a>
+          <a href="#uyeler" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-mist-100 transition-colors">Üyeler</a>
+          <a href="#shop" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-mist-100 transition-colors">Shop Durumu</a>
+          <a href="#kurallar" onclick="closeMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-mist-100 transition-colors">Kurallar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- 2. HERO ALANI -->
+    <section id="hikaye" class="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+          <!-- Sol Taraf: Başlık, Yayla Köyü Tanıtımı & IP Butonu -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mist-100 border border-timber-300/60 text-forest-800 text-xs sm:text-sm font-semibold shadow-xs">
+              <span class="text-timber-700">✦</span>
+              <span>Karadeniz Yaylaları &bull; Ahşap Köy Mimarisi</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-forest-900 leading-[1.08]">
+              Karadeniz Ulusu
+            </h1>
+
+            <p class="text-base sm:text-lg text-forest-800/85 leading-relaxed max-w-2xl">
+              Sisli yayla esintisini, sıcak ahşap evleri ve doğayla uyumlu köy düzenini bir araya getiren barışçıl bir Minecraft Towny kasabası. Verimli kakao tarlalarımız, ortak kararların alındığı Divan Kurulu Binamız ve düzenli Spawner Alanımızla sakin ve üretken bir kasaba hayatı sunuyoruz.
+            </p>
+
+            <!-- Sunucu IP Kopyalama Alanı -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+              <button
+                type="button"
+                onclick="copyServerIP()"
+                class="inline-flex items-center justify-between sm:justify-start gap-3 px-5 py-3.5 rounded-2xl bg-forest-800 hover:bg-forest-700 active:scale-[0.99] text-mist-50 font-semibold shadow-soft transition-all cursor-pointer"
+              >
+                <span class="text-xs uppercase tracking-wider text-timber-300 font-bold">Sunucu IP</span>
+                <span class="font-mono text-sm sm:text-base tracking-wide">towny.craftavia.net</span>
+                <span class="ml-1 px-2.5 py-1 rounded-lg bg-forest-900/60 text-xs text-mist-100">Kopyala</span>
+              </button>
+
+              <div class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-mist-100/90 border border-forest-800/10 text-sm text-forest-800 font-medium">
+                <span class="h-2.5 w-2.5 rounded-full bg-forest-700"></span>
+                <span>Kural: <strong>Barışçılız</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sağ Taraf: Canlı / Dinamik Shop Açılış Özeti Kartı -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/90 backdrop-blur-sm rounded-3xl p-6 sm:p-7 shadow-soft border border-timber-300/50 wood-border-top">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-timber-700">
+                  Bugünkü Kasaba Pazarı
+                </span>
+                <span
+                  id="hero-shop-badge"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300/70"
+                >
+                  <span id="hero-badge-dot" class="h-2 w-2 rounded-full bg-amber-600 animate-pulse"></span>
+                  <span id="hero-badge-text">15:00'e Hazırlanıyor</span>
+                </span>
+              </div>
+
+              <h2 id="hero-shop-heading" class="text-xl sm:text-2xl font-extrabold text-forest-900 mb-2">
+                Shop Açılışına Kalan Süre
+              </h2>
+
+              <p id="hero-shop-desc" class="text-sm text-forest-800/80 mb-5">
+                Kasaba shopumuz bugün saat <strong>15:00</strong>'te kapılarını açıyor.
+              </p>
+
+              <!-- Geri Sayım Kutuları -->
+              <div id="hero-countdown-grid" class="grid grid-cols-3 gap-2.5 mb-5">
+                <div class="bg-mist-50 border border-forest-800/10 rounded-2xl p-3 text-center">
+                  <div id="hero-hours" class="text-2xl sm:text-3xl font-extrabold text-forest-800 tabular-nums">00</div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wide text-forest-800/65 mt-0.5">Saat</div>
+                </div>
+                <div class="bg-mist-50 border border-forest-800/10 rounded-2xl p-3 text-center">
+                  <div id="hero-minutes" class="text-2xl sm:text-3xl font-extrabold text-forest-800 tabular-nums">00</div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wide text-forest-800/65 mt-0.5">Dakika</div>
+                </div>
+                <div class="bg-mist-50 border border-forest-800/10 rounded-2xl p-3 text-center">
+                  <div id="hero-seconds" class="text-2xl sm:text-3xl font-extrabold text-forest-800 tabular-nums">00</div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wide text-forest-800/65 mt-0.5">Saniye</div>
+                </div>
+              </div>
+
+              <!-- 15:00 Açıldı Durum Banner'ı (15:00 ve sonrasında görünür) -->
+              <div id="hero-opened-banner" class="hidden mb-5 p-4 rounded-2xl bg-forest-800 text-mist-50 border border-timber-300/40">
+                <div class="text-xs font-bold uppercase tracking-wider text-timber-300 mb-1">Duyuru</div>
+                <div class="text-lg sm:text-xl font-extrabold">15:00 — Shop Açıldı!</div>
+                <p class="text-xs sm:text-sm text-mist-100/90 mt-1">
+                  Karadeniz Ulusu pazar tezgahları aktif. Kasabamıza uğrayıp alışverişe başlayabilirsiniz.
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-forest-800/75 pt-2 border-t border-forest-800/10">
+                <span>Açılış Saati: <strong class="text-forest-900">15:00</strong></span>
+                <a href="#shop" class="font-semibold text-timber-800 hover:text-forest-800 underline underline-offset-4">
+                  Detay &amp; Simülasyon →
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GÜNÜN 15:00 SHOP AÇILIŞ SAYACI & DURUM KARTI -->
+    <section id="shop" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-mist-100/75 border-y border-forest-800/10">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-timber-700">Ticaret &amp; Pazar</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900 mt-1">
+              15:00 Shop Açılış Sayacı &amp; Durum Kartı
+            </h2>
+          </div>
+          <p class="text-sm text-forest-800/80 max-w-md">
+            Varsayılan olarak sistem saatine göre çalışır; saat 15:00 olduğunda otomatik olarak açılış durumuna geçer.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-forest-800/10">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+
+            <!-- Durum & Sayaç Bilgisi -->
+            <div class="space-y-3 flex-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span
+                  id="card-status-pill"
+                  class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900"
+                >
+                  <span id="card-status-dot" class="h-2 w-2 rounded-full bg-amber-600"></span>
+                  <span id="card-status-label">AÇILIŞ BEKLENİYOR (15:00)</span>
+                </span>
+                <span id="mode-indicator" class="text-xs font-medium text-forest-800/65 bg-mist-50 px-3 py-1 rounded-full border border-forest-800/10">
+                  Mod: Gerçek Saat
+                </span>
+              </div>
+
+              <h3 id="card-main-title" class="text-2xl sm:text-3xl font-extrabold text-forest-900">
+                Shop Açılışına 15:00'e Kadar Geri Sayım
+              </h3>
+
+              <p id="card-subtext" class="text-sm sm:text-base text-forest-800/80">
+                Bugünkü shop açılışı saat 15:00'te yapılacaktır.
+              </p>
+
+              <!-- Büyük Dijital Sayaç (15:00 öncesinde görünür) -->
+              <div id="card-countdown-display" class="pt-2">
+                <div class="inline-flex items-center gap-2 sm:gap-3 bg-mist-50 border border-timber-300/60 px-4 sm:px-6 py-3.5 rounded-2xl">
+                  <div class="text-center">
+                    <span id="card-hh" class="text-2xl sm:text-4xl font-extrabold text-forest-800 tabular-nums">00</span>
+                    <span class="block text-[10px] font-bold uppercase text-forest-800/60">Saat</span>
+                  </div>
+                  <span class="text-2xl sm:text-3xl font-bold text-timber-700 -mt-3">:</span>
+                  <div class="text-center">
+                    <span id="card-mm" class="text-2xl sm:text-4xl font-extrabold text-forest-800 tabular-nums">00</span>
+                    <span class="block text-[10px] font-bold uppercase text-forest-800/60">Dk</span>
+                  </div>
+                  <span class="text-2xl sm:text-3xl font-bold text-timber-700 -mt-3">:</span>
+                  <div class="text-center">
+                    <span id="card-ss" class="text-2xl sm:text-4xl font-extrabold text-forest-800 tabular-nums">00</span>
+                    <span class="block text-[10px] font-bold uppercase text-forest-800/60">Sn</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 15:00 Açıldı Kart İçeriği -->
+              <div id="card-opened-box" class="hidden pt-2">
+                <div class="p-4 sm:p-5 rounded-2xl bg-forest-800 text-mist-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="text-lg sm:text-2xl font-extrabold text-white">15:00 — Shop Açıldı!</div>
+                    <p class="text-xs sm:text-sm text-mist-100/90 mt-0.5">
+                      Kasaba pazarımız aktif durumda. Hemen <span class="font-mono font-semibold text-timber-300">towny.craftavia.net</span> üzerinden katılabilirsin.
+                    </p>
+                  </div>
+                  <span class="self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-timber-300 text-forest-900 text-xs font-extrabold whitespace-nowrap">
+                    AÇIK • 15:00+
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sade Simülasyon / Durum Değiştirme Kontrolü -->
+            <div class="lg:w-72 bg-mist-50 rounded-2xl p-4 sm:p-5 border border-forest-800/10 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-timber-800 mb-1">
+                  Test &amp; Simülasyon
+                </div>
+                <p class="text-xs text-forest-800/75 leading-relaxed">
+                  15:00 açılış anını test etmek veya gerçek saate geri dönmek için durumu değiştirebilirsin.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-2 pt-1">
+                <button
+                  type="button"
+                  id="toggle-sim-btn"
+                  onclick="cycleShopSimulation()"
+                  class="w-full px-4 py-2.5 rounded-xl bg-timber-700 hover:bg-timber-800 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer"
+                >
+                  15:00 Simülasyonu / Durum Değiştir
+                </button>
+                <button
+                  type="button"
+                  onclick="resetToRealClock()"
+                  class="w-full px-4 py-2 rounded-xl bg-white hover:bg-mist-100 text-forest-800 border border-forest-800/15 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Gerçek Saate Dön
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KASABA GALERİSİ & MEKANLAR -->
+    <section id="galeri" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-timber-700">Kasaba Rehberi</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-forest-900 mt-1">
+            Kasaba Galerisi &amp; Mekanlar
+          </h2>
+          <p class="text-sm sm:text-base text-forest-800/80 mt-2">
+            Karadeniz Ulusu'nun günlük yaşamını şekillendiren temel alanlar ve köy yapıları.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          <!-- Kart 1: genelkasabaresmi.png -->
+          <article class="bg-white rounded-3xl overflow-hidden shadow-card border border-forest-800/10 flex flex-col group">
+            <div class="relative aspect-video bg-mist-100 overflow-hidden">
+              <img
+                src="genelkasabaresmi.png"
+                alt="Karadeniz Ulusu genel kasaba görünümü"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                onerror="handleImageFallback(this, 'Genel Kasaba Görünümü', 'genelkasabaresmi.png', '🏔️')"
+              />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-forest-800/90 text-mist-50 text-xs font-semibold backdrop-blur-xs">
+                Genel Görünüm
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-forest-900 mb-2">
+                  Karadeniz Ulusu Genel Görünümü
+                </h3>
+                <p class="text-sm text-forest-800/80 leading-relaxed">
+                  Karadeniz Ulusu'nun yemyeşil doğa ve köy dokusuyla harmanlanmış genel görünümü; yayla evleri, patikalar ve huzurlu kasaba yaşamı.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-forest-800/10 flex items-center justify-between text-xs text-timber-800 font-medium">
+                <span>Yayla Yerleşimi</span>
+                <span class="font-mono text-forest-800/60">genelkasabaresmi.png</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kart 2: kakaofarmı.png -->
+          <article class="bg-white rounded-3xl overflow-hidden shadow-card border border-forest-800/10 flex flex-col group">
+            <div class="relative aspect-video bg-mist-100 overflow-hidden">
+              <img
+                src="kakaofarmı.png"
+                alt="Karadeniz Ulusu kakao farmı"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                onerror="handleImageFallback(this, 'Kakao Farmı', 'kakaofarmı.png', '🌱')"
+              />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-timber-700/95 text-white text-xs font-semibold backdrop-blur-xs">
+                Tarım &amp; Üretim
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-forest-900 mb-2">
+                  Kakao Farmı
+                </h3>
+                <p class="text-sm text-forest-800/80 leading-relaxed">
+                  Kasabanın verimli kakao üretim alanı; düzenli ekim sıraları ve bereketli hasat altyapısıyla ekonomiye katkı sağlayan kakao çiftliği.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-forest-800/10 flex items-center justify-between text-xs text-timber-800 font-medium">
+                <span>Bereketli Hasat Alanı</span>
+                <span class="font-mono text-forest-800/60">kakaofarmı.png</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kart 3: divankurulu.png -->
+          <article class="bg-white rounded-3xl overflow-hidden shadow-card border border-forest-800/10 flex flex-col group">
+            <div class="relative aspect-video bg-mist-100 overflow-hidden">
+              <img
+                src="divankurulu.png"
+                alt="Divan Kurulu Binası"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                onerror="handleImageFallback(this, 'Divan Kurulu Binası', 'divankurulu.png', '🏛️')"
+              />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-forest-800/90 text-mist-50 text-xs font-semibold backdrop-blur-xs">
+                Yönetim &amp; Meclis
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-forest-900 mb-2">
+                  Divan Kurulu Binası
+                </h3>
+                <p class="text-sm text-forest-800/80 leading-relaxed">
+                  Kasaba kararlarının alındığı, ortak planların yapıldığı ve ulus meclisinin toplandığı Divan Kurulu Binası.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-forest-800/10 flex items-center justify-between text-xs text-timber-800 font-medium">
+                <span>Ortak Karar Merkezi</span>
+                <span class="font-mono text-forest-800/60">divankurulu.png</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kart 4: spawneralanı.png -->
+          <article class="bg-white rounded-3xl overflow-hidden shadow-card border border-forest-800/10 flex flex-col group">
+            <div class="relative aspect-video bg-mist-100 overflow-hidden">
+              <img
+                src="spawneralanı.png"
+                alt="Spawner Alanı"
+                class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                onerror="handleImageFallback(this, 'Spawner Alanı', 'spawneralanı.png', '⚙️')"
+              />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-forest-700/95 text-mist-50 text-xs font-semibold backdrop-blur-xs">
+                Kaynak &amp; XP
+              </span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-forest-900 mb-2">
+                  Spawner Alanı
+                </h3>
+                <p class="text-sm text-forest-800/80 leading-relaxed">
+                  Kaynak ve XP üretimi için özenle düzenlenen, güvenli ve verimli Spawner Alanı.
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-forest-800/10 flex items-center justify-between text-xs text-timber-800 font-medium">
+                <span>Güvenli Üretim Bölgesi</span>
+                <span class="font-mono text-forest-800/60">spawneralanı.png</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ÜYELER VE ROLLER -->
+    <section id="uyeler" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-mist-100/75 border-y border-forest-800/10">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-2xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-timber-700">Kasaba Halkı</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900 mt-1">
+            Üyeler ve Roller
+          </h2>
+          <p class="text-sm sm:text-base text-forest-800/80 mt-1.5">
+            Karadeniz Ulusu'nu birlikte inşa eden ve yaşatan kasaba üyelerimiz.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Üye 1: BERAT1907777 -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-forest-800/10 flex items-start gap-4">
+            <div class="h-14 w-14 shrink-0 rounded-2xl bg-forest-800 text-timber-300 flex items-center justify-center font-extrabold text-xl shadow-xs">
+              B
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="text-lg sm:text-xl font-extrabold text-forest-900 font-mono truncate">
+                  BERAT1907777
+                </h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-forest-100 text-forest-800 border border-forest-700/20">
+                  Kurucu &amp; Kasaba Üyesi
+                </span>
+              </div>
+              <p class="text-sm text-forest-800/80 leading-relaxed">
+                Karadeniz Ulusu'nun kuruluşunda ve yayla köy düzeninin şekillenmesinde yer alan kasaba üyesi; divan kararları, kasaba gelişimi ve ortak projelerde aktif rol alır.
+              </p>
+            </div>
+          </div>
+
+          <!-- Üye 2: hakanTRA -->
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-forest-800/10 flex items-start gap-4">
+            <div class="h-14 w-14 shrink-0 rounded-2xl bg-timber-700 text-white flex items-center justify-center font-extrabold text-xl shadow-xs">
+              H
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <h3 class="text-lg sm:text-xl font-extrabold text-forest-900 font-mono truncate">
+                  hakanTRA
+                </h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-timber-100 text-timber-800 border border-timber-300">
+                  Kurucu &amp; Kasaba Üyesi
+                </span>
+              </div>
+              <p class="text-sm text-forest-800/80 leading-relaxed">
+                Kasabanın doğal dokusunu koruyan, üretim ve yerleşim düzenine katkı sağlayan Karadeniz Ulusu üyesi; barışçıl köy yaşamının temel taşlarından biridir.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KURALLAR & SUNUCU BİLGİLERİ -->
+    <section id="kurallar" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-2xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-timber-700">Düzen &amp; Bağlantı</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900 mt-1">
+            Kurallar &amp; Sunucu Bilgileri
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Tek ve Net Kural Kartı: Barışçılız -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-card border border-forest-800/10 wood-border-top flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800 mb-3">
+                Kasaba Kuralı
+              </span>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-forest-900 mb-2">
+                Barışçılız
+              </h3>
+              <p class="text-sm sm:text-base text-forest-800/80 leading-relaxed">
+                Karadeniz Ulusu'nda temel ve tek kuralımız <strong>Barışçılız</strong> ilkesidir. Kavga, gerginlik ve yıkıcılıktan uzak; saygılı, sakin ve yardımlaşmaya dayalı bir köy ortamını birlikte koruyoruz.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-forest-800/10 text-xs font-semibold text-forest-700">
+              ✦ Huzurlu yayla düzeni önceliğimizdir.
+            </div>
+          </div>
+
+          <!-- Sunucu Bağlantı Bilgileri Kartı -->
+          <div class="bg-forest-800 text-mist-50 rounded-3xl p-6 sm:p-7 shadow-soft flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-forest-700 text-timber-300 mb-3">
+                Minecraft Towny Sunucusu
+              </span>
+              <h3 class="text-2xl font-extrabold text-white mb-2">
+                Kasabamıza Katıl
+              </h3>
+              <p class="text-sm text-mist-100/85 leading-relaxed mb-5">
+                Aşağıdaki sunucu IP adresini kopyalayarak Minecraft üzerinden bağlanabilir, Karadeniz Ulusu'nun yayla atmosferini ve pazarını keşfedebilirsin.
+              </p>
+
+              <div class="bg-forest-900/70 border border-mist-50/15 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider text-timber-300 font-bold">Sunucu Adresi</div>
+                  <div class="font-mono text-base sm:text-lg font-bold text-white mt-0.5 select-all">
+                    towny.craftavia.net
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyServerIP()"
+                  class="px-4 py-2.5 rounded-xl bg-timber-300 hover:bg-timber-100 active:scale-[0.99] text-forest-900 text-xs sm:text-sm font-extrabold transition-all cursor-pointer shrink-0"
+                >
+                  IP'yi Kopyala
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-mist-50/15 flex items-center justify-between text-xs text-mist-100/80">
+              <span>Mod: Towny Kasaba</span>
+              <span>Shop Açılışı: 15:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Bilgi (Footer) -->
+  <footer class="bg-forest-900 text-mist-100/80 py-8 px-4 sm:px-6 lg:px-8 border-t border-timber-300/20">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-semibold text-white">
+        <span>Karadeniz Ulusu</span>
+        <span class="text-timber-300">&bull;</span>
+        <span class="font-mono text-mist-100/75">towny.craftavia.net</span>
+      </div>
+      <div class="text-mist-100/70">
+        Doğa &amp; Köy Temalı Towny Kasabası &bull; Barışçılız
+      </div>
+    </div>
+  </footer>
+
+  <!-- İnteraktif Davranışlar: IP Kopyalama, Menü, Görsel Yedekleri ve 15:00 Shop Sayacı -->
+  <script>
+    const SERVER_IP = 'towny.craftavia.net';
+
+    // 0: Gerçek saate göre otomatik | 1: Simülasyon "15:00 Öncesi" | 2: Simülasyon "15:00 — Shop Açıldı!"
+    let simulationMode = 0;
+
+    // Bildirim (toast) gösterme yardımcısı
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      }, 2600);
+    }
+
+    // Sunucu IP kopyalama (iframe uyumlu execCommand yedeğiyle)
+    function copyServerIP() {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(SERVER_IP).catch(() => fallbackCopy(SERVER_IP));
+        } else {
+          fallbackCopy(SERVER_IP);
+        }
+        showToast('Sunucu IP kopyalandı: ' + SERVER_IP);
+      } catch (err) {
+        fallbackCopy(SERVER_IP);
+        showToast('Sunucu IP kopyalandı: ' + SERVER_IP);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        // Sessizce geç
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Mobil menü kontrolü
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+      if (!menu || !btn) return;
+
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        openIcon?.classList.add('hidden');
+        closeIcon?.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        openIcon?.classList.remove('hidden');
+        closeIcon?.classList.add('hidden');
+      }
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+      menu?.classList.add('hidden');
+      btn?.setAttribute('aria-expanded', 'false');
+      openIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+    }
+
+    // Görsel yüklenemediğinde doğa/köy temalı şık placeholder görünümü
+    function handleImageFallback(imgElement, title, fileName, emoji) {
+      if (!imgElement || imgElement.dataset.fallbackApplied === 'true') return;
+      imgElement.dataset.fallbackApplied = 'true';
+
+      const parent = imgElement.parentElement;
+      if (!parent) return;
+
+      imgElement.remove();
+
+      const fallbackDiv = document.createElement('div');
+      fallbackDiv.className =
+        'w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-forest-100 via-mist-50 to-timber-100 text-forest-900 select-none';
+      fallbackDiv.innerHTML = `
+        <div class="h-12 w-12 rounded-2xl bg-white/90 border border-timber-300/70 shadow-xs flex items-center justify-center text-2xl mb-3">
+          ${emoji}
+        </div>
+        <div class="text-sm sm:text-base font-extrabold text-forest-900">${title}</div>
+        <div class="text-xs text-timber-800 font-medium mt-1">Yayla &amp; Köy Görünümü</div>
+        <div class="mt-2.5 px-2.5 py-0.5 rounded-md bg-white/80 border border-forest-800/10 font-mono text-[11px] text-forest-800/75">
+          ${fileName}
+        </div>
+      `;
+      parent.appendChild(fallbackDiv);
+    }
+
+    // Simülasyon modunu sırayla değiştir (Gerçek Saat -> 15:00 Öncesi -> 15:00 Açıldı)
+    function cycleShopSimulation() {
+      simulationMode = (simulationMode + 1) % 3;
+      updateShopUI();
+      if (simulationMode === 0) {
+        showToast('Gerçek saat moduna geçildi.');
+      } else if (simulationMode === 1) {
+        showToast('Simülasyon: 15:00 öncesi geri sayım gösteriliyor.');
+      } else {
+        showToast('Simülasyon: 15:00 — Shop Açıldı!');
+      }
+    }
+
+    function resetToRealClock() {
+      simulationMode = 0;
+      updateShopUI();
+      showToast('Gerçek saate dönüldü.');
+    }
+
+    // 15:00 hedef zamanını hesapla (15:00:00)
+    function getShopOpeningStatus() {
+      const now = new Date();
+
+      if (simulationMode === 2) {
+        return { isOpen: true, hours: 0, minutes: 0, seconds: 0, modeLabel: 'Mod: Simülasyon (15:00 Açıldı)' };
+      }
+
+      if (simulationMode === 1) {
+        // Test için 01:24:35 gibi örnek bir geri sayım göster
+        return { isOpen: false, hours: 1, minutes: 24, seconds: 35, modeLabel: 'Mod: Simülasyon (15:00 Öncesi)' };
+      }
+
+      // Gerçek saat: bugünün 15:00:00 saati
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0, 0, 0);
+      const diffMs = target.getTime() - now.getTime();
+
+      if (diffMs <= 0) {
+        return { isOpen: true, hours: 0, minutes: 0, seconds: 0, modeLabel: 'Mod: Gerçek Saat (15:00+)' };
+      }
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      return { isOpen: false, hours, minutes, seconds, modeLabel: 'Mod: Gerçek Saat' };
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateShopUI() {
+      const status = getShopOpeningStatus();
+      const hh = pad2(status.hours);
+      const mm = pad2(status.minutes);
+      const ss = pad2(status.seconds);
+
+      // Hero elementleri
+      const heroBadge = document.getElementById('hero-shop-badge');
+      const heroBadgeDot = document.getElementById('hero-badge-dot');
+      const heroBadgeText = document.getElementById('hero-badge-text');
+      const heroHeading = document.getElementById('hero-shop-heading');
+      const heroDesc = document.getElementById('hero-shop-desc');
+      const heroCountdownGrid = document.getElementById('hero-countdown-grid');
+      const heroOpenedBanner = document.getElementById('hero-opened-banner');
+
+      // Detay kartı elementleri
+      const cardPill = document.getElementById('card-status-pill');
+      const cardDot = document.getElementById('card-status-dot');
+      const cardLabel = document.getElementById('card-status-label');
+      const modeIndicator = document.getElementById('mode-indicator');
+      const cardMainTitle = document.getElementById('card-main-title');
+      const cardSubtext = document.getElementById('card-subtext');
+      const cardCountdownDisplay = document.getElementById('card-countdown-display');
+      const cardOpenedBox = document.getElementById('card-opened-box');
+
+      if (modeIndicator) {
+        modeIndicator.textContent = status.modeLabel;
+      }
+
+      if (status.isOpen) {
+        // 15:00 — SHOP AÇILDI DURUMU
+        if (heroBadge) {
+          heroBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-forest-900 border border-emerald-400/60';
+        }
+        if (heroBadgeDot) {
+          heroBadgeDot.className = 'h-2 w-2 rounded-full bg-emerald-600';
+        }
+        if (heroBadgeText) {
+          heroBadgeText.textContent = '15:00 — Shop Açıldı!';
+        }
+        if (heroHeading) {
+          heroHeading.textContent = '15:00 — Shop Açıldı!';
+        }
+        if (heroDesc) {
+          heroDesc.innerHTML = 'Kasaba shopumuz açıldı! Tüm kasaba halkı ve ziyaretçiler alışverişe başlayabilir.';
+        }
+        heroCountdownGrid?.classList.add('hidden');
+        heroOpenedBanner?.classList.remove('hidden');
+
+        if (cardPill) {
+          cardPill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-forest-900';
+        }
+        if (cardDot) {
+          cardDot.className = 'h-2 w-2 rounded-full bg-emerald-600';
+        }
+        if (cardLabel) {
+          cardLabel.textContent = '15:00 — SHOP AÇILDI!';
+        }
+        if (cardMainTitle) {
+          cardMainTitle.textContent = '15:00 — Shop Açıldı!';
+        }
+        if (cardSubtext) {
+          cardSubtext.textContent = 'Bugünkü shop açılışı tamamlandı ve kasaba pazarı aktif hale geldi.';
+        }
+        cardCountdownDisplay?.classList.add('hidden');
+        cardOpenedBox?.classList.remove('hidden');
+      } else {
+        // 15:00 ÖNCESİ GERİ SAYIM DURUMU
+        if (heroBadge) {
+          heroBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300/70';
+        }
+        if (heroBadgeDot) {
+          heroBadgeDot.className = 'h-2 w-2 rounded-full bg-amber-600 animate-pulse';
+        }
+        if (heroBadgeText) {
+          heroBadgeText.textContent = "15:00'e Hazırlanıyor";
+        }
+        if (heroHeading) {
+          heroHeading.textContent = 'Shop Açılışına Kalan Süre';
+        }
+        if (heroDesc) {
+          heroDesc.innerHTML = 'Kasaba shopumuz bugün saat <strong>15:00</strong>\'te kapılarını açıyor.';
+        }
+        heroCountdownGrid?.classList.remove('hidden');
+        heroOpenedBanner?.classList.add('hidden');
+
+        document.getElementById('hero-hours').textContent = hh;
+        document.getElementById('hero-minutes').textContent = mm;
+        document.getElementById('hero-seconds').textContent = ss;
+
+        if (cardPill) {
+          cardPill.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+        }
+        if (cardDot) {
+          cardDot.className = 'h-2 w-2 rounded-full bg-amber-600';
+        }
+        if (cardLabel) {
+          cardLabel.textContent = 'AÇILIŞ BEKLENİYOR (15:00)';
+        }
+        if (cardMainTitle) {
+          cardMainTitle.textContent = "Shop Açılışına 15:00'e Kadar Geri Sayım";
+        }
+        if (cardSubtext) {
+          cardSubtext.textContent = "Bugünkü shop açılışı saat 15:00'te yapılacaktır.";
+        }
+        cardCountdownDisplay?.classList.remove('hidden');
+        cardOpenedBox?.classList.add('hidden');
+
+        document.getElementById('card-hh').textContent = hh;
+        document.getElementById('card-mm').textContent = mm;
+        document.getElementById('card-ss').textContent = ss;
+      }
+    }
+
+    // Sayfa yüklendiğinde sayacı başlat ve her saniye güncelle
+    document.addEventListener('DOMContentLoaded', () => {
+      updateShopUI();
+      setInterval(updateShopUI, 1000);
+    });
+  </script>
+</body>
+</html>
